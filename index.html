@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「月底不吃土」AI 記帳與消費習慣診斷師</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #3b82f6;
+            --bg: #f8fafc;
+            --card: #ffffff;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            background-color: var(--bg);
+            color: #334155;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+        }
+        header h1 { margin: 0 0 0.5rem 0; font-size: 1.8rem; }
+        header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+        .container {
+            max-width: 1000px;
+            margin: -1.5rem auto 3rem auto;
+            padding: 0 1.2rem;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .kpi-card {
+            background: var(--card);
+            padding: 1.25rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .kpi-card .num { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+        .kpi-card .label { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+        .panel {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            color: var(--primary);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.75rem;
+        }
+        .ai-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1.1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #1e3a8a;
+        }
+        .cat-item { margin-bottom: 1.1rem; }
+        .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
+        .cat-title { font-weight: 600; }
+        .badge { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 600; }
+        .progress-bg { background: #e2e8f0; height: 10px; border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+        .cat-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; margin-top: 0.3rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        th { background: #f8fafc; color: #475569; font-weight: 600; }
+        .tag { background: #f1f5f9; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; }
+        .amount { font-weight: 600; color: #0f172a; }
+        footer { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>💰「月底不吃土」AI 記帳與消費習慣診斷師</h1>
+        <p>TiDB Cloud SQL 關聯式資料庫 × Google Gemini AI 自動記帳與財務健檢儀表板</p>
+    </header>
+    <div class="container">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="num">NT$ 13,000</div>
+                <div class="label">本月總預算上限</div>
+            </div>
+            <div class="kpi-card">
+                <div class="num" style="color:#ef4444;">NT$ 5,635</div>
+                <div class="label">目前已累積花費 (43.3%)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="num" style="color:#10b981;">NT$ 7,365</div>
+                <div class="label">本月剩餘可用額度</div>
+            </div>
+            <div class="kpi-card">
+                <div class="num">11 筆</div>
+                <div class="label">資料庫總消費筆數</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <h2>📊 各類別預算健康度 (SQL 跨表統計)</h2>
+                
+    <div class="cat-item">
+        <div class="cat-header">
+            <span class="cat-title">服飾購物</span>
+            <span class="badge" style="background:#fee2e2; color:#b91c1c;">🚨 預算告急 (90.8%)</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" style="width:90.8%; background:#ef4444;"></div>
+        </div>
+        <div class="cat-meta">
+            <span>已花費：<strong>NT$ 2,270</strong></span>
+            <span>剩餘：NT$ 230 / 預算 NT$ 2,500</span>
+        </div>
+    </div>
+    
+    <div class="cat-item">
+        <div class="cat-header">
+            <span class="cat-title">娛樂休閒</span>
+            <span class="badge" style="background:#fef3c7; color:#b45309;">⚠️ 留意支出 (71.5%)</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" style="width:71.5%; background:#f59e0b;"></div>
+        </div>
+        <div class="cat-meta">
+            <span>已花費：<strong>NT$ 1,430</strong></span>
+            <span>剩餘：NT$ 570 / 預算 NT$ 2,000</span>
+        </div>
+    </div>
+    
+    <div class="cat-item">
+        <div class="cat-header">
+            <span class="cat-title">交通通勤</span>
+            <span class="badge" style="background:#d1fae5; color:#047857;">✅ 控制良好 (33.3%)</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" style="width:33.3%; background:#10b981;"></div>
+        </div>
+        <div class="cat-meta">
+            <span>已花費：<strong>NT$ 500</strong></span>
+            <span>剩餘：NT$ 1,000 / 預算 NT$ 1,500</span>
+        </div>
+    </div>
+    
+    <div class="cat-item">
+        <div class="cat-header">
+            <span class="cat-title">生活日用</span>
+            <span class="badge" style="background:#d1fae5; color:#047857;">✅ 控制良好 (32.0%)</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" style="width:32.0%; background:#10b981;"></div>
+        </div>
+        <div class="cat-meta">
+            <span>已花費：<strong>NT$ 320</strong></span>
+            <span>剩餘：NT$ 680 / 預算 NT$ 1,000</span>
+        </div>
+    </div>
+    
+    <div class="cat-item">
+        <div class="cat-header">
+            <span class="cat-title">飲食餐飲</span>
+            <span class="badge" style="background:#d1fae5; color:#047857;">✅ 控制良好 (18.6%)</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" style="width:18.6%; background:#10b981;"></div>
+        </div>
+        <div class="cat-meta">
+            <span>已花費：<strong>NT$ 1,115</strong></span>
+            <span>剩餘：NT$ 4,885 / 預算 NT$ 6,000</span>
+        </div>
+    </div>
+    
+            </div>
+            <div class="panel">
+                <h2>🤖 Gemini AI 財務診斷師點評</h2>
+                <div class="ai-box">
+                    同學冷靜！才 12 月 9 號，你的錢包血條已經在閃紅燈啦！診斷師速速為你抓出三大重點：<br><br>1. <strong>🚨【重度紅燈】服飾購物直接ICU急救！</strong><br>才過一週多，服飾預算竟然狂噴 <strong>90.8%</strong>（只剩 230 元！），元凶就是今天那件 980 元的外套；加上娛樂類也因 KTV 噴掉 71.5%，你這個月的「物質與精神享受」配額已全面見底！<br><br>2. <strong>👏【值得嘉許】飲食餐飲防守極佳！</strong><br>民以食為天，但你的飲食進度才消耗 <strong>18.6%</strong>（遠低於時間進度的 29%），扣除聚餐拉麵，平時控制超得宜，剩下的 4,885 元是你月底不吃土的最大護城河！<br><br>3. <strong>💡【接下來三週無痛求生建議】</strong><br>*   <strong>物理封印網購</strong>：服飾直接停損，把購物 App 移到最難找的資料夾。<br>*   <strong>娛樂蹭免費</strong>：聖誕聚會改去朋友宿舍打 Switch 或逛免門票新北耶誕城，唱歌先 PASS。<br>*   <strong>手搖改喝水</strong>：戒掉珍奶省零錢，飲食預算就能勻一點補外套的洞，包你安穩跨年！
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>🧾 最新消費明細紀錄 (TiDB Cloud 即時同步)</h2>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>消費日期</th>
+                            <th>消費類別</th>
+                            <th>消費項目</th>
+                            <th>金額</th>
+                            <th>支付方式</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+    <tr>
+        <td>2026-12-09</td>
+        <td><span class="tag">服飾購物</span></td>
+        <td><strong>外套</strong></td>
+        <td class="amount">NT$ 980</td>
+        <td>信用卡</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-09</td>
+        <td><span class="tag">飲食餐飲</span></td>
+        <td><strong>拉麵</strong></td>
+        <td class="amount">NT$ 220</td>
+        <td>LINE Pay</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-08</td>
+        <td><span class="tag">飲食餐飲</span></td>
+        <td><strong>手搖飲珍珠奶茶</strong></td>
+        <td class="amount">NT$ 65</td>
+        <td>LINE Pay</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-07</td>
+        <td><span class="tag">娛樂休閒</span></td>
+        <td><strong>KTV 唱歌平分</strong></td>
+        <td class="amount">NT$ 850</td>
+        <td>現金</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-06</td>
+        <td><span class="tag">生活日用</span></td>
+        <td><strong>買衛生紙與洗衣精</strong></td>
+        <td class="amount">NT$ 320</td>
+        <td>LINE Pay</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-05</td>
+        <td><span class="tag">飲食餐飲</span></td>
+        <td><strong>朋友聚餐吃火鍋</strong></td>
+        <td class="amount">NT$ 650</td>
+        <td>LINE Pay</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-04</td>
+        <td><span class="tag">服飾購物</span></td>
+        <td><strong>冬季針織毛衣</strong></td>
+        <td class="amount">NT$ 1,290</td>
+        <td>信用卡</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-03</td>
+        <td><span class="tag">娛樂休閒</span></td>
+        <td><strong>看電影與爆米花</strong></td>
+        <td class="amount">NT$ 580</td>
+        <td>信用卡</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-02</td>
+        <td><span class="tag">飲食餐飲</span></td>
+        <td><strong>學餐排骨飯</strong></td>
+        <td class="amount">NT$ 85</td>
+        <td>現金</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-01</td>
+        <td><span class="tag">交通通勤</span></td>
+        <td><strong>悠遊卡加值</strong></td>
+        <td class="amount">NT$ 500</td>
+        <td>現金</td>
+    </tr>
+    
+    <tr>
+        <td>2026-12-01</td>
+        <td><span class="tag">飲食餐飲</span></td>
+        <td><strong>超商拿鐵與三明治</strong></td>
+        <td class="amount">NT$ 95</td>
+        <td>LINE Pay</td>
+    </tr>
+    
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            Powered by TiDB Cloud (MySQL) + Google Colab + Gemini AI + GitHub Pages
+        </footer>
+    </div>
+</body>
+</html>
