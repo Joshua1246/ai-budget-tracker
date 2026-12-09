@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>「月底不吃土」AI 記帳與消費習慣診斷師</title>
+    <title>「月底不吃土」AI 互動記帳與消費習慣診斷師</title>
     <style>
         :root {
             --primary: #1e293b;
             --accent: #3b82f6;
-            --bg: #f8fafc;
+            --bg: #f1f5f9;
             --card: #ffffff;
         }
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
             background-color: var(--bg);
@@ -20,40 +21,153 @@
             line-height: 1.6;
         }
         header {
-            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: white;
-            padding: 2.5rem 1.5rem;
+            padding: 2.2rem 1.5rem 3rem 1.5rem;
             text-align: center;
         }
-        header h1 { margin: 0 0 0.5rem 0; font-size: 1.8rem; }
-        header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+        header h1 { margin: 0 0 0.4rem 0; font-size: 1.85rem; }
+        header p { margin: 0; color: #94a3b8; font-size: 0.95rem; }
         .container {
-            max-width: 1000px;
-            margin: -1.5rem auto 3rem auto;
+            max-width: 1080px;
+            margin: -1.8rem auto 3rem auto;
             padding: 0 1.2rem;
+        }
+        /* 動態警報橫幅 */
+        #alertBanner {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 6px solid #ef4444;
+            color: #991b1b;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
         .kpi-card {
             background: var(--card);
-            padding: 1.25rem;
+            padding: 1.2rem;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
             text-align: center;
         }
         .kpi-card .num { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
         .kpi-card .label { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
+
+        /* 互動記帳輸入面板 */
+        .input-panel {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            margin-bottom: 1.5rem;
+            border-top: 4px solid #3b82f6;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .panel-header h2 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+        .tabs { display: flex; gap: 0.5rem; }
+        .tab-btn {
+            padding: 0.45rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        .nlp-box {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .nlp-box input {
+            flex: 1;
+            min-width: 240px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            align-items: end;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.65rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+        .btn-submit {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.72rem 1.4rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .btn-submit:hover { background: #1d4ed8; }
+        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+        .btn-outline {
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-outline:hover { background: #e2e8f0; }
+
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 1.5rem;
             margin-bottom: 1.5rem;
         }
-        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .main-grid {{ grid-template-columns: 1fr; }} }
         .panel {
             background: var(--card);
             padding: 1.5rem;
@@ -62,7 +176,7 @@
         }
         .panel h2 {
             margin-top: 0;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             color: var(--primary);
             border-bottom: 2px solid #f1f5f9;
             padding-bottom: 0.75rem;
@@ -70,136 +184,177 @@
         .ai-box {
             background: #eff6ff;
             border-left: 4px solid #3b82f6;
-            padding: 1.1rem;
+            padding: 1.15rem;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             color: #1e3a8a;
         }
+        .ai-box ul { margin: 0.5rem 0 0 0; padding-left: 1.2rem; }
+        .ai-box li { margin-bottom: 0.45rem; }
         .cat-item { margin-bottom: 1.1rem; }
         .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
         .cat-title { font-weight: 600; }
-        .badge { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 600; }
+        .badge { font-size: 0.75rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-weight: 600; }
         .progress-bg { background: #e2e8f0; height: 10px; border-radius: 999px; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease, background 0.3s ease; }
         .cat-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; margin-top: 0.3rem; }
         table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; }
         th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f1f5f9; }
         th { background: #f8fafc; color: #475569; font-weight: 600; }
         .tag { background: #f1f5f9; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8rem; }
         .amount { font-weight: 600; color: #0f172a; }
+        .status-toast {
+            font-size: 0.85rem;
+            color: #059669;
+            margin-top: 0.6rem;
+            font-weight: 600;
+            min-height: 1.2rem;
+        }
+        /* SQL 匯出彈窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            max-width: 650px;
+            width: 100%;
+        }
+        .modal-content textarea {
+            width: 100%;
+            height: 220px;
+            font-family: monospace;
+            font-size: 0.82rem;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin: 0.75rem 0;
+        }
         footer { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-top: 2rem; }
     </style>
 </head>
 <body>
     <header>
-        <h1>💰「月底不吃土」AI 記帳與消費習慣診斷師</h1>
-        <p>TiDB Cloud SQL 關聯式資料庫 × Google Gemini AI 自動記帳與財務健檢儀表板</p>
+        <h1>💰「月底不吃土」AI 互動記帳與消費習慣診斷師</h1>
+        <p>即時雲端同步資料庫 × 智慧語意解析記帳 × 預算超支預警系統</p>
     </header>
+
     <div class="container">
+        <!-- 動態預算超支警報橫幅 -->
+        <div id="alertBanner"></div>
+
+        <!-- KPI 總覽卡片 -->
         <div class="kpi-grid">
             <div class="kpi-card">
-                <div class="num">NT$ 13,000</div>
+                <div class="num" id="kpiBudget">NT$ 13,000</div>
                 <div class="label">本月總預算上限</div>
             </div>
             <div class="kpi-card">
-                <div class="num" style="color:#ef4444;">NT$ 5,635</div>
-                <div class="label">目前已累積花費 (43.3%)</div>
+                <div class="num" id="kpiSpent" style="color:#ef4444;">載入中...</div>
+                <div class="label" id="kpiPct">目前已累積花費</div>
             </div>
             <div class="kpi-card">
-                <div class="num" style="color:#10b981;">NT$ 7,365</div>
+                <div class="num" id="kpiRemain" style="color:#10b981;">載入中...</div>
                 <div class="label">本月剩餘可用額度</div>
             </div>
             <div class="kpi-card">
-                <div class="num">11 筆</div>
-                <div class="label">資料庫總消費筆數</div>
+                <div class="num" id="kpiCount">- 筆</div>
+                <div class="label">雲端資料庫總筆數</div>
             </div>
         </div>
 
+        <!-- 互動式記帳操作面板 -->
+        <div class="input-panel">
+            <div class="panel-header">
+                <h2>✍️ 新增消費紀錄（即時寫入雲端並觸發提醒）</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" id="tabNlp" onclick="switchTab('nlp')">🤖 一句話智慧記帳</button>
+                    <button class="tab-btn" id="tabForm" onclick="switchTab('form')">📝 手動表單輸入</button>
+                </div>
+            </div>
+
+            <!-- 模式 1：自然語言智慧記帳 -->
+            <div id="nlpSection">
+                <div class="nlp-box">
+                    <input type="text" id="nlpInput" placeholder="試試輸入：剛剛在星巴克買拿鐵 145 元用 LINE Pay 付款..." onkeypress="if(event.key==='Enter') handleNlpSubmit()">
+                    <button class="btn-submit" id="btnNlpSubmit" onclick="handleNlpSubmit()">✨ AI 解析並記帳</button>
+                </div>
+                <div style="font-size:0.8rem; color:#64748b; margin-top:0.45rem;">
+                    💡 提示：直接輸入品項、金額與付款方式（如「看電影 350 元刷信用卡」、「搭捷運 40 元」），系統會自動歸類！
+                </div>
+            </div>
+
+            <!-- 模式 2：傳統表單精準輸入 -->
+            <div id="formSection" style="display:none;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>消費日期</label>
+                        <input type="date" id="fDate">
+                    </div>
+                    <div class="form-group">
+                        <label>消費類別</label>
+                        <select id="fCategory">
+                            <option value="1">1 - 飲食餐飲</option>
+                            <option value="2">2 - 交通通勤</option>
+                            <option value="3">3 - 娛樂休閒</option>
+                            <option value="4">4 - 服飾購物</option>
+                            <option value="5">5 - 生活日用</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>消費項目</label>
+                        <input type="text" id="fItem" placeholder="例如：午餐便當">
+                    </div>
+                    <div class="form-group">
+                        <label>金額 (NT$)</label>
+                        <input type="number" id="fAmount" min="1" placeholder="例如：120">
+                    </div>
+                    <div class="form-group">
+                        <label>支付方式</label>
+                        <select id="fPayment">
+                            <option value="LINE Pay">LINE Pay</option>
+                            <option value="現金">現金</option>
+                            <option value="信用卡">信用卡</option>
+                        </select>
+                    </div>
+                    <button class="btn-submit" id="btnFormSubmit" onclick="handleFormSubmit()">➕ 新增紀錄</button>
+                </div>
+            </div>
+
+            <div class="status-toast" id="statusMsg"></div>
+        </div>
+
+        <!-- 預算健康度 + AI 動態財務診斷 -->
         <div class="main-grid">
             <div class="panel">
-                <h2>📊 各類別預算健康度 (SQL 跨表統計)</h2>
-                
-    <div class="cat-item">
-        <div class="cat-header">
-            <span class="cat-title">服飾購物</span>
-            <span class="badge" style="background:#fee2e2; color:#b91c1c;">🚨 預算告急 (90.8%)</span>
-        </div>
-        <div class="progress-bg">
-            <div class="progress-fill" style="width:90.8%; background:#ef4444;"></div>
-        </div>
-        <div class="cat-meta">
-            <span>已花費：<strong>NT$ 2,270</strong></span>
-            <span>剩餘：NT$ 230 / 預算 NT$ 2,500</span>
-        </div>
-    </div>
-    
-    <div class="cat-item">
-        <div class="cat-header">
-            <span class="cat-title">娛樂休閒</span>
-            <span class="badge" style="background:#fef3c7; color:#b45309;">⚠️ 留意支出 (71.5%)</span>
-        </div>
-        <div class="progress-bg">
-            <div class="progress-fill" style="width:71.5%; background:#f59e0b;"></div>
-        </div>
-        <div class="cat-meta">
-            <span>已花費：<strong>NT$ 1,430</strong></span>
-            <span>剩餘：NT$ 570 / 預算 NT$ 2,000</span>
-        </div>
-    </div>
-    
-    <div class="cat-item">
-        <div class="cat-header">
-            <span class="cat-title">交通通勤</span>
-            <span class="badge" style="background:#d1fae5; color:#047857;">✅ 控制良好 (33.3%)</span>
-        </div>
-        <div class="progress-bg">
-            <div class="progress-fill" style="width:33.3%; background:#10b981;"></div>
-        </div>
-        <div class="cat-meta">
-            <span>已花費：<strong>NT$ 500</strong></span>
-            <span>剩餘：NT$ 1,000 / 預算 NT$ 1,500</span>
-        </div>
-    </div>
-    
-    <div class="cat-item">
-        <div class="cat-header">
-            <span class="cat-title">生活日用</span>
-            <span class="badge" style="background:#d1fae5; color:#047857;">✅ 控制良好 (32.0%)</span>
-        </div>
-        <div class="progress-bg">
-            <div class="progress-fill" style="width:32.0%; background:#10b981;"></div>
-        </div>
-        <div class="cat-meta">
-            <span>已花費：<strong>NT$ 320</strong></span>
-            <span>剩餘：NT$ 680 / 預算 NT$ 1,000</span>
-        </div>
-    </div>
-    
-    <div class="cat-item">
-        <div class="cat-header">
-            <span class="cat-title">飲食餐飲</span>
-            <span class="badge" style="background:#d1fae5; color:#047857;">✅ 控制良好 (18.6%)</span>
-        </div>
-        <div class="progress-bg">
-            <div class="progress-fill" style="width:18.6%; background:#10b981;"></div>
-        </div>
-        <div class="cat-meta">
-            <span>已花費：<strong>NT$ 1,115</strong></span>
-            <span>剩餘：NT$ 4,885 / 預算 NT$ 6,000</span>
-        </div>
-    </div>
-    
+                <h2>📊 各類別預算健康度（即時紅綠燈）</h2>
+                <div id="budgetList">正在從雲端資料庫同步數據...</div>
             </div>
             <div class="panel">
-                <h2>🤖 Gemini AI 財務診斷師點評</h2>
-                <div class="ai-box">
-                    同學冷靜！才 12 月 9 號，你的錢包血條已經在閃紅燈啦！診斷師速速為你抓出三大重點：<br><br>1. <strong>🚨【重度紅燈】服飾購物直接ICU急救！</strong><br>才過一週多，服飾預算竟然狂噴 <strong>90.8%</strong>（只剩 230 元！），元凶就是今天那件 980 元的外套；加上娛樂類也因 KTV 噴掉 71.5%，你這個月的「物質與精神享受」配額已全面見底！<br><br>2. <strong>👏【值得嘉許】飲食餐飲防守極佳！</strong><br>民以食為天，但你的飲食進度才消耗 <strong>18.6%</strong>（遠低於時間進度的 29%），扣除聚餐拉麵，平時控制超得宜，剩下的 4,885 元是你月底不吃土的最大護城河！<br><br>3. <strong>💡【接下來三週無痛求生建議】</strong><br>*   <strong>物理封印網購</strong>：服飾直接停損，把購物 App 移到最難找的資料夾。<br>*   <strong>娛樂蹭免費</strong>：聖誕聚會改去朋友宿舍打 Switch 或逛免門票新北耶誕城，唱歌先 PASS。<br>*   <strong>手搖改喝水</strong>：戒掉珍奶省零錢，飲食預算就能勻一點補外套的洞，包你安穩跨年！
+                <h2>🤖 AI 財務診斷師即時點評</h2>
+                <div class="ai-box" id="aiDiagnosis">
+                    正在分析您的最新消費結構...
                 </div>
             </div>
         </div>
 
+        <!-- 最新消費明細表 -->
         <div class="panel">
-            <h2>🧾 最新消費明細紀錄 (TiDB Cloud 即時同步)</h2>
+            <div class="panel-header" style="border-bottom: 2px solid #f1f5f9; padding-bottom: 0.75rem; margin-bottom: 0.5rem;">
+                <h2 style="border:none; padding:0;">🧾 最新消費明細紀錄（雲端即時同步）</h2>
+                <div>
+                    <button class="btn-outline" onclick="loadExpenses()">🔄 重新整理</button>
+                    <button class="btn-outline" onclick="openSqlModal()">🗄️ 匯出 TiDB SQL 語法</button>
+                </div>
+            </div>
             <div style="overflow-x:auto;">
                 <table>
                     <thead>
@@ -211,104 +366,338 @@
                             <th>支付方式</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        
-    <tr>
-        <td>2026-12-09</td>
-        <td><span class="tag">服飾購物</span></td>
-        <td><strong>外套</strong></td>
-        <td class="amount">NT$ 980</td>
-        <td>信用卡</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-09</td>
-        <td><span class="tag">飲食餐飲</span></td>
-        <td><strong>拉麵</strong></td>
-        <td class="amount">NT$ 220</td>
-        <td>LINE Pay</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-08</td>
-        <td><span class="tag">飲食餐飲</span></td>
-        <td><strong>手搖飲珍珠奶茶</strong></td>
-        <td class="amount">NT$ 65</td>
-        <td>LINE Pay</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-07</td>
-        <td><span class="tag">娛樂休閒</span></td>
-        <td><strong>KTV 唱歌平分</strong></td>
-        <td class="amount">NT$ 850</td>
-        <td>現金</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-06</td>
-        <td><span class="tag">生活日用</span></td>
-        <td><strong>買衛生紙與洗衣精</strong></td>
-        <td class="amount">NT$ 320</td>
-        <td>LINE Pay</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-05</td>
-        <td><span class="tag">飲食餐飲</span></td>
-        <td><strong>朋友聚餐吃火鍋</strong></td>
-        <td class="amount">NT$ 650</td>
-        <td>LINE Pay</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-04</td>
-        <td><span class="tag">服飾購物</span></td>
-        <td><strong>冬季針織毛衣</strong></td>
-        <td class="amount">NT$ 1,290</td>
-        <td>信用卡</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-03</td>
-        <td><span class="tag">娛樂休閒</span></td>
-        <td><strong>看電影與爆米花</strong></td>
-        <td class="amount">NT$ 580</td>
-        <td>信用卡</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-02</td>
-        <td><span class="tag">飲食餐飲</span></td>
-        <td><strong>學餐排骨飯</strong></td>
-        <td class="amount">NT$ 85</td>
-        <td>現金</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-01</td>
-        <td><span class="tag">交通通勤</span></td>
-        <td><strong>悠遊卡加值</strong></td>
-        <td class="amount">NT$ 500</td>
-        <td>現金</td>
-    </tr>
-    
-    <tr>
-        <td>2026-12-01</td>
-        <td><span class="tag">飲食餐飲</span></td>
-        <td><strong>超商拿鐵與三明治</strong></td>
-        <td class="amount">NT$ 95</td>
-        <td>LINE Pay</td>
-    </tr>
-    
+                    <tbody id="expenseTableBody">
+                        <tr><td colspan="5" style="text-align:center;">資料載入中...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
         <footer>
-            Powered by TiDB Cloud (MySQL) + Google Colab + Gemini AI + GitHub Pages
+            Powered by TiDB Cloud (MySQL) × Google Apps Script API × GitHub Pages
         </footer>
     </div>
+
+    <!-- SQL 同步語法匯出視窗 -->
+    <div class="modal" id="sqlModal" onclick="if(event.target===this) closeSqlModal()">
+        <div class="modal-content">
+            <h3 style="margin-top:0;">🗄️ TiDB Cloud SQL 同步語法</h3>
+            <p style="font-size:0.88rem; color:#475569; margin:0;">複製以下最新資料表寫入語法，可隨時貼回 TiDB Cloud SQL Editor 同步保存：</p>
+            <textarea id="sqlOutput" readonly></textarea>
+            <div style="text-align:right; gap:0.5rem; display:flex; justify-content:flex-end;">
+                <button class="btn-outline" onclick="closeSqlModal()">關閉</button>
+                <button class="btn-submit" onclick="copySql()">📋 一鍵複製 SQL</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 你的雲端資料庫 API 網址
+        const API_URL = "https://script.google.com/macros/s/AKfycbxeVZkuVRscqHzb9cjAQrubID8cR25sh8s_kApxoMK-CPVwOleJZ8XKlMhk-i919Ddi/exec";
+
+        // 消費類別與月預算設定（與 TiDB categories 表完全一致）
+        const CATEGORIES = {
+            1: { name: "飲食餐飲", budget: 6000 },
+            2: { name: "交通通勤", budget: 1500 },
+            3: { name: "娛樂休閒", budget: 2000 },
+            4: { name: "服飾購物", budget: 2500 },
+            5: { name: "生活日用", budget: 1000 }
+        };
+
+        let allExpenses = [];
+
+        // 初始化預設日期為今天
+        document.getElementById("fDate").value = new Date().toISOString().split("T")[0];
+
+        // 切換輸入分頁
+        function switchTab(mode) {
+            document.getElementById("tabNlp").classList.toggle("active", mode === "nlp");
+            document.getElementById("tabForm").classList.toggle("active", mode === "form");
+            document.getElementById("nlpSection").style.display = mode === "nlp" ? "block" : "none";
+            document.getElementById("formSection").style.display = mode === "form" ? "block" : "none";
+        }
+
+        // 從雲端 API 載入資料
+        async function loadExpenses() {
+            try {
+                const res = await fetch(API_URL);
+                const json = await res.json();
+                if (json.status === "success") {
+                    allExpenses = json.data;
+                    renderDashboard();
+                }
+            } catch (err) {
+                document.getElementById("statusMsg").style.color = "#dc2626";
+                document.getElementById("statusMsg").innerText = "⚠️ 雲端連線異常，請檢查網路或重新整理。";
+            }
+        }
+
+        // 自然語言智慧解析引擎
+        function parseNaturalLanguage(text) {
+            // 1. 抓取金額（尋找數字）
+            const amountMatch = text.match(/(\d+)\s*(元|塊|NT|\$)?/);
+            if (!amountMatch) return null;
+            const amount = parseInt(amountMatch[1], 10);
+
+            // 2. 判斷支付方式
+            let payment = "現金";
+            if (/line\s*pay|賴|行動支付/i.test(text)) payment = "LINE Pay";
+            else if (/刷卡|信用卡|card/i.test(text)) payment = "信用卡";
+
+            // 3. 判斷消費類別
+            let catId = 1; // 預設飲食
+            if (/捷運|公車|高鐵|火車|計程車|uber|加油|停車|悠遊卡|車票/i.test(text)) catId = 2;
+            else if (/電影|ktv|唱歌|遊戲|steam|netflix|旅遊|展覽|門票|酒吧/i.test(text)) catId = 3;
+            else if (/衣服|外套|褲子|鞋子|包包|網購|蝦皮|uniqlo|zara|化妝品|保養品/i.test(text)) catId = 4;
+            else if (/衛生紙|洗衣精|日用品|全聯|家樂福|文具|藥局|水電|電話費/i.test(text)) catId = 5;
+
+            // 4. 清理品項名稱
+            let itemName = text
+                .replace(/今天|昨天|剛才|剛剛|在|去|買了|買|吃了|吃|喝了|喝|花了|花|用|刷|付款|元|塊/g, " ")
+                .replace(/line\s*pay|信用卡|現金/gi, " ")
+                .replace(/\d+/g, " ")
+                .trim()
+                .replace(/\s+/g, " ");
+            if (!itemName) itemName = CATEGORIES[catId].name + "消費";
+
+            const today = new Date().toISOString().split("T")[0];
+            return {
+                expense_date: today,
+                item_name: itemName,
+                amount: amount,
+                category_id: catId,
+                payment_method: payment
+            };
+        }
+
+        // 處理自然語言送出
+        async function handleNlpSubmit() {
+            const inputEl = document.getElementById("nlpInput");
+            const rawText = inputEl.value.trim();
+            if (!rawText) return;
+
+            const parsed = parseNaturalLanguage(rawText);
+            if (!parsed) {
+                showToast("⚠️ 找不到金額數字喔！請輸入像「喝咖啡 120 元」的句子。", true);
+                return;
+            }
+
+            const btn = document.getElementById("btnNlpSubmit");
+            btn.disabled = true;
+            btn.innerText = "⏳ 寫入雲端中...";
+
+            await sendExpenseToCloud(parsed);
+            inputEl.value = "";
+            btn.disabled = false;
+            btn.innerText = "✨ AI 解析並記帳";
+        }
+
+        // 處理表單送出
+        async function handleFormSubmit() {
+            const dateVal = document.getElementById("fDate").value;
+            const catVal = parseInt(document.getElementById("fCategory").value, 10);
+            const itemVal = document.getElementById("fItem").value.trim();
+            const amountVal = parseInt(document.getElementById("fAmount").value, 10);
+            const payVal = document.getElementById("fPayment").value;
+
+            if (!dateVal || !itemVal || !amountVal || amountVal <= 0) {
+                showToast("⚠️ 請完整填寫消費項目與大於 0 的金額！", true);
+                return;
+            }
+
+            const btn = document.getElementById("btnFormSubmit");
+            btn.disabled = true;
+            btn.innerText = "⏳ 儲存中...";
+
+            await sendExpenseToCloud({
+                expense_date: dateVal,
+                item_name: itemVal,
+                amount: amountVal,
+                category_id: catVal,
+                payment_method: payVal
+            });
+
+            document.getElementById("fItem").value = "";
+            document.getElementById("fAmount").value = "";
+            btn.disabled = false;
+            btn.innerText = "➕ 新增紀錄";
+        }
+
+        // 傳送資料到 Google Apps Script 雲端資料庫
+        async function sendExpenseToCloud(record) {
+            try {
+                await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(record)
+                });
+                // 樂觀更新前端畫面並重新同步
+                allExpenses.push(record);
+                renderDashboard();
+                showToast(`✅ 已成功記錄：「${record.item_name}」NT$ ${record.amount}（${CATEGORIES[record.category_id].name} / ${record.payment_method}）`, false);
+            } catch (err) {
+                showToast("⚠️ 寫入雲端失敗，請稍後再試。", true);
+            }
+        }
+
+        function showToast(msg, isError) {
+            const el = document.getElementById("statusMsg");
+            el.style.color = isError ? "#dc2626" : "#059669";
+            el.innerText = msg;
+        }
+
+        // 渲染整個儀表板、進度條、紅綠燈警報與 AI 診斷
+        function renderDashboard() {
+            let totalBudget = 0;
+            let totalSpent = 0;
+            const spentByCat = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+            allExpenses.forEach(exp => {
+                const cid = Number(exp.category_id);
+                const amt = Number(exp.amount);
+                if (spentByCat[cid] !== undefined) {
+                    spentByCat[cid] += amt;
+                    totalSpent += amt;
+                }
+            });
+
+            Object.values(CATEGORIES).forEach(c => totalBudget += c.budget);
+            const totalRemain = totalBudget - totalSpent;
+            const totalPct = ((totalSpent / totalBudget) * 100).toFixed(1);
+
+            // 更新 KPI
+            document.getElementById("kpiBudget").innerText = `NT$ ${totalBudget.toLocaleString()}`;
+            document.getElementById("kpiSpent").innerText = `NT$ ${totalSpent.toLocaleString()}`;
+            document.getElementById("kpiPct").innerText = `目前已累積花費 (${totalPct}%)`;
+            document.getElementById("kpiRemain").innerText = `NT$ ${totalRemain.toLocaleString()}`;
+            document.getElementById("kpiRemain").style.color = totalRemain < 0 ? "#ef4444" : "#10b981";
+            document.getElementById("kpiCount").innerText = `${allExpenses.length} 筆`;
+
+            // 整理各類別統計並排序（使用率高到低）
+            const catStats = Object.keys(CATEGORIES).map(id => {
+                const cid = Number(id);
+                const budget = CATEGORIES[cid].budget;
+                const spent = spentByCat[cid];
+                const remain = budget - spent;
+                const pct = Number(((spent / budget) * 100).toFixed(1));
+                return { cid, name: CATEGORIES[cid].name, budget, spent, remain, pct };
+            }).sort((a, b) => b.pct - a.pct);
+
+            // 產生進度條與收集警報類別
+            let progressHtml = "";
+            let dangerCats = [];
+
+            catStats.forEach(stat => {
+                let barColor = "#10b981";
+                let badgeBg = "#d1fae5";
+                let badgeText = "#047857";
+                let statusLabel = "✅ 控制良好";
+
+                if (stat.pct >= 100) {
+                    barColor = "#b91c1c";
+                    badgeBg = "#fee2e2";
+                    badgeText = "#991b1b";
+                    statusLabel = "💀 已超支吃土";
+                    dangerCats.push(`${stat.name}（已爆表 ${stat.pct}%，超支 NT$ ${Math.abs(stat.remain).toLocaleString()}）`);
+                } else if (stat.pct >= 80) {
+                    barColor = "#ef4444";
+                    badgeBg = "#fee2e2";
+                    badgeText = "#b91c1c";
+                    statusLabel = "🚨 預算告急";
+                    dangerCats.push(`${stat.name}（已達 ${stat.pct}%，僅剩 NT$ ${stat.remain.toLocaleString()}）`);
+                } else if (stat.pct >= 60) {
+                    barColor = "#f59e0b";
+                    badgeBg = "#fef3c7";
+                    badgeText = "#b45309";
+                    statusLabel = "⚠️ 留意支出";
+                }
+
+                progressHtml += `
+                <div class="cat-item">
+                    <div class="cat-header">
+                        <span class="cat-title">${stat.name}</span>
+                        <span class="badge" style="background:${badgeBg}; color:${badgeText};">${statusLabel} (${stat.pct}%)</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-fill" style="width:${Math.min(stat.pct, 100)}%; background:${barColor};"></div>
+                    </div>
+                    <div class="cat-meta">
+                        <span>已花費：<strong>NT$ ${stat.spent.toLocaleString()}</strong></span>
+                        <span>剩餘：NT$ ${stat.remain.toLocaleString()} / 預算 NT$ ${stat.budget.toLocaleString()}</span>
+                    </div>
+                </div>`;
+            });
+            document.getElementById("budgetList").innerHTML = progressHtml;
+
+            // 頂部警報橫幅控制
+            const banner = document.getElementById("alertBanner");
+            if (dangerCats.length > 0) {
+                banner.style.display = "block";
+                banner.innerHTML = `🚨 <strong>【預算超支警報】</strong>注意！以下類別已進入高危險紅燈區：${dangerCats.join("、")}，請立即踩煞車！`;
+            } else {
+                banner.style.display = "none";
+            }
+
+            // 動態生成 AI 財務診斷建議
+            const topCat = catStats[0];
+            const bestCat = catStats[catStats.length - 1];
+            const daysLeft = 22; // 距離月底天數
+            const dailyAllowance = Math.max(0, Math.floor(totalRemain / daysLeft));
+
+            let adviceHtml = `
+                <p style="margin-top:0;"><strong>📊 即時財務健康度掃描：</strong>距離月底還有 <strong>${daysLeft} 天</strong>，您目前總剩餘額度為 <strong>NT$ ${totalRemain.toLocaleString()}</strong>，換算下來<strong>平均每天可用額度為 NT$ ${dailyAllowance.toLocaleString()}</strong>。</p>
+                <ul>
+                    <li><strong>最大支出黑洞（${topCat.name}）：</strong>目前已消耗 <strong>${topCat.pct}%</strong> 預算（NT$ ${topCat.spent.toLocaleString()}），${topCat.pct >= 80 ? "已達紅色警戒線，建議接下來兩週全面凍結此類別非必要開銷！" : "仍在可控範圍，但建議放慢消費節奏。"}</li>
+                    <li><strong>最佳模範生（${bestCat.name}）：</strong>目前僅使用 <strong>${bestCat.pct}%</strong>（剩餘 NT$ ${bestCat.remain.toLocaleString()}），資金控管表現非常穩健！</li>
+                    <li><strong>無痛省錢策略：</strong>若將手搖飲與衝動網購減半，預計月底可額外守住 <strong>NT$ 1,500 ~ 2,000</strong> 的緊急預備金。</li>
+                </ul>
+            `;
+            document.getElementById("aiDiagnosis").innerHTML = adviceHtml;
+
+            // 更新明細表格（由新到舊顯示）
+            const reversed = [...allExpenses].reverse();
+            let rowsHtml = "";
+            reversed.forEach(exp => {
+                const catName = CATEGORIES[Number(exp.category_id)] ? CATEGORIES[Number(exp.category_id)].name : "其他";
+                rowsHtml += `
+                <tr>
+                    <td>${exp.expense_date}</td>
+                    <td><span class="tag">${catName}</span></td>
+                    <td><strong>${escapeHtml(String(exp.item_name))}</strong></td>
+                    <td class="amount">NT$ ${Number(exp.amount).toLocaleString()}</td>
+                    <td>${escapeHtml(String(exp.payment_method))}</td>
+                </tr>`;
+            });
+            document.getElementById("expenseTableBody").innerHTML = rowsHtml;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // 匯出 TiDB SQL 語法
+        function openSqlModal() {
+            let sql = "USE smart_budget;\nTRUNCATE TABLE expenses;\nINSERT INTO expenses (expense_date, item_name, amount, category_id, payment_method) VALUES\n";
+            const values = allExpenses.map(e =>
+                `('${e.expense_date}', '${String(e.item_name).replace(/'/g, "''")}', ${Number(e.amount)}, ${Number(e.category_id)}, '${e.payment_method}')`
+            );
+            sql += values.join(",\n") + ";";
+            document.getElementById("sqlOutput").value = sql;
+            document.getElementById("sqlModal").style.display = "flex";
+        }
+
+        function closeSqlModal() {
+            document.getElementById("sqlModal").style.display = "none";
+        }
+
+        function copySql() {
+            const ta = document.getElementById("sqlOutput");
+            ta.select();
+            document.execCommand("copy");
+            alert("✅ 已複製最新 SQL 語法！可直接貼回 TiDB Cloud SQL Editor 執行同步。");
+        }
+
+        // 啟動載入
+        loadExpenses();
+    </script>
 </body>
 </html>
