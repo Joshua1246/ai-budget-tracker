@@ -33,7 +33,6 @@
             margin: -1.8rem auto 3rem auto;
             padding: 0 1.2rem;
         }
-        /* 動態警報橫幅 */
         #alertBanner {
             display: none;
             background: #fef2f2;
@@ -67,7 +66,6 @@
         .kpi-card .num { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
         .kpi-card .label { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
 
-        /* 互動記帳輸入面板 */
         .input-panel {
             background: var(--card);
             padding: 1.5rem;
@@ -167,7 +165,7 @@
             gap: 1.5rem;
             margin-bottom: 1.5rem;
         }
-        @media (max-width: 768px) { .main-grid {{ grid-template-columns: 1fr; }} }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
         .panel {
             background: var(--card);
             padding: 1.5rem;
@@ -210,7 +208,6 @@
             font-weight: 600;
             min-height: 1.2rem;
         }
-        /* SQL 匯出彈窗 */
         .modal {
             display: none;
             position: fixed;
@@ -248,10 +245,8 @@
     </header>
 
     <div class="container">
-        <!-- 動態預算超支警報橫幅 -->
         <div id="alertBanner"></div>
 
-        <!-- KPI 總覽卡片 -->
         <div class="kpi-grid">
             <div class="kpi-card">
                 <div class="num" id="kpiBudget">NT$ 13,000</div>
@@ -271,7 +266,6 @@
             </div>
         </div>
 
-        <!-- 互動式記帳操作面板 -->
         <div class="input-panel">
             <div class="panel-header">
                 <h2>✍️ 新增消費紀錄（即時寫入雲端並觸發提醒）</h2>
@@ -281,7 +275,6 @@
                 </div>
             </div>
 
-            <!-- 模式 1：自然語言智慧記帳 -->
             <div id="nlpSection">
                 <div class="nlp-box">
                     <input type="text" id="nlpInput" placeholder="試試輸入：剛剛在星巴克買拿鐵 145 元用 LINE Pay 付款..." onkeypress="if(event.key==='Enter') handleNlpSubmit()">
@@ -292,7 +285,6 @@
                 </div>
             </div>
 
-            <!-- 模式 2：傳統表單精準輸入 -->
             <div id="formSection" style="display:none;">
                 <div class="form-grid">
                     <div class="form-group">
@@ -332,7 +324,6 @@
             <div class="status-toast" id="statusMsg"></div>
         </div>
 
-        <!-- 預算健康度 + AI 動態財務診斷 -->
         <div class="main-grid">
             <div class="panel">
                 <h2>📊 各類別預算健康度（即時紅綠燈）</h2>
@@ -346,7 +337,6 @@
             </div>
         </div>
 
-        <!-- 最新消費明細表 -->
         <div class="panel">
             <div class="panel-header" style="border-bottom: 2px solid #f1f5f9; padding-bottom: 0.75rem; margin-bottom: 0.5rem;">
                 <h2 style="border:none; padding:0;">🧾 最新消費明細紀錄（雲端即時同步）</h2>
@@ -378,7 +368,6 @@
         </footer>
     </div>
 
-    <!-- SQL 同步語法匯出視窗 -->
     <div class="modal" id="sqlModal" onclick="if(event.target===this) closeSqlModal()">
         <div class="modal-content">
             <h3 style="margin-top:0;">🗄️ TiDB Cloud SQL 同步語法</h3>
@@ -392,10 +381,8 @@
     </div>
 
     <script>
-        // 你的雲端資料庫 API 網址
-        const API_URL = "https://script.google.com/macros/s/AKfycbxeVZkuVRscqHzb9cjAQrubID8cR25sh8s_kApxoMK-CPVwOleJZ8XKlMhk-i919Ddi/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwDIvVkgmyEzbIRlVP_n8NSV86VYDB3u5UGUj9VVkRz0DunXzdIriaijnk8Zu2mM-3fWw/exec";
 
-        // 消費類別與月預算設定（與 TiDB categories 表完全一致）
         const CATEGORIES = {
             1: { name: "飲食餐飲", budget: 6000 },
             2: { name: "交通通勤", budget: 1500 },
@@ -406,10 +393,8 @@
 
         let allExpenses = [];
 
-        // 初始化預設日期為今天
         document.getElementById("fDate").value = new Date().toISOString().split("T")[0];
 
-        // 切換輸入分頁
         function switchTab(mode) {
             document.getElementById("tabNlp").classList.toggle("active", mode === "nlp");
             document.getElementById("tabForm").classList.toggle("active", mode === "form");
@@ -417,7 +402,6 @@
             document.getElementById("formSection").style.display = mode === "form" ? "block" : "none";
         }
 
-        // 從雲端 API 載入資料
         async function loadExpenses() {
             try {
                 const res = await fetch(API_URL);
@@ -432,26 +416,21 @@
             }
         }
 
-        // 自然語言智慧解析引擎
         function parseNaturalLanguage(text) {
-            // 1. 抓取金額（尋找數字）
             const amountMatch = text.match(/(\d+)\s*(元|塊|NT|\$)?/);
             if (!amountMatch) return null;
             const amount = parseInt(amountMatch[1], 10);
 
-            // 2. 判斷支付方式
             let payment = "現金";
             if (/line\s*pay|賴|行動支付/i.test(text)) payment = "LINE Pay";
             else if (/刷卡|信用卡|card/i.test(text)) payment = "信用卡";
 
-            // 3. 判斷消費類別
-            let catId = 1; // 預設飲食
+            let catId = 1;
             if (/捷運|公車|高鐵|火車|計程車|uber|加油|停車|悠遊卡|車票/i.test(text)) catId = 2;
             else if (/電影|ktv|唱歌|遊戲|steam|netflix|旅遊|展覽|門票|酒吧/i.test(text)) catId = 3;
             else if (/衣服|外套|褲子|鞋子|包包|網購|蝦皮|uniqlo|zara|化妝品|保養品/i.test(text)) catId = 4;
             else if (/衛生紙|洗衣精|日用品|全聯|家樂福|文具|藥局|水電|電話費/i.test(text)) catId = 5;
 
-            // 4. 清理品項名稱
             let itemName = text
                 .replace(/今天|昨天|剛才|剛剛|在|去|買了|買|吃了|吃|喝了|喝|花了|花|用|刷|付款|元|塊/g, " ")
                 .replace(/line\s*pay|信用卡|現金/gi, " ")
@@ -470,7 +449,6 @@
             };
         }
 
-        // 處理自然語言送出
         async function handleNlpSubmit() {
             const inputEl = document.getElementById("nlpInput");
             const rawText = inputEl.value.trim();
@@ -492,7 +470,6 @@
             btn.innerText = "✨ AI 解析並記帳";
         }
 
-        // 處理表單送出
         async function handleFormSubmit() {
             const dateVal = document.getElementById("fDate").value;
             const catVal = parseInt(document.getElementById("fCategory").value, 10);
@@ -523,17 +500,17 @@
             btn.innerText = "➕ 新增紀錄";
         }
 
-        // 傳送資料到 Google Apps Script 雲端資料庫
         async function sendExpenseToCloud(record) {
             try {
                 await fetch(API_URL, {
                     method: "POST",
+                    mode: "no-cors",
                     body: JSON.stringify(record)
                 });
-                // 樂觀更新前端畫面並重新同步
                 allExpenses.push(record);
                 renderDashboard();
                 showToast(`✅ 已成功記錄：「${record.item_name}」NT$ ${record.amount}（${CATEGORIES[record.category_id].name} / ${record.payment_method}）`, false);
+                setTimeout(() => loadExpenses(), 1500);
             } catch (err) {
                 showToast("⚠️ 寫入雲端失敗，請稍後再試。", true);
             }
@@ -545,7 +522,6 @@
             el.innerText = msg;
         }
 
-        // 渲染整個儀表板、進度條、紅綠燈警報與 AI 診斷
         function renderDashboard() {
             let totalBudget = 0;
             let totalSpent = 0;
@@ -564,7 +540,6 @@
             const totalRemain = totalBudget - totalSpent;
             const totalPct = ((totalSpent / totalBudget) * 100).toFixed(1);
 
-            // 更新 KPI
             document.getElementById("kpiBudget").innerText = `NT$ ${totalBudget.toLocaleString()}`;
             document.getElementById("kpiSpent").innerText = `NT$ ${totalSpent.toLocaleString()}`;
             document.getElementById("kpiPct").innerText = `目前已累積花費 (${totalPct}%)`;
@@ -572,7 +547,6 @@
             document.getElementById("kpiRemain").style.color = totalRemain < 0 ? "#ef4444" : "#10b981";
             document.getElementById("kpiCount").innerText = `${allExpenses.length} 筆`;
 
-            // 整理各類別統計並排序（使用率高到低）
             const catStats = Object.keys(CATEGORIES).map(id => {
                 const cid = Number(id);
                 const budget = CATEGORIES[cid].budget;
@@ -582,7 +556,6 @@
                 return { cid, name: CATEGORIES[cid].name, budget, spent, remain, pct };
             }).sort((a, b) => b.pct - a.pct);
 
-            // 產生進度條與收集警報類別
             let progressHtml = "";
             let dangerCats = [];
 
@@ -628,7 +601,6 @@
             });
             document.getElementById("budgetList").innerHTML = progressHtml;
 
-            // 頂部警報橫幅控制
             const banner = document.getElementById("alertBanner");
             if (dangerCats.length > 0) {
                 banner.style.display = "block";
@@ -637,10 +609,9 @@
                 banner.style.display = "none";
             }
 
-            // 動態生成 AI 財務診斷建議
             const topCat = catStats[0];
             const bestCat = catStats[catStats.length - 1];
-            const daysLeft = 22; // 距離月底天數
+            const daysLeft = 22;
             const dailyAllowance = Math.max(0, Math.floor(totalRemain / daysLeft));
 
             let adviceHtml = `
@@ -653,7 +624,6 @@
             `;
             document.getElementById("aiDiagnosis").innerHTML = adviceHtml;
 
-            // 更新明細表格（由新到舊顯示）
             const reversed = [...allExpenses].reverse();
             let rowsHtml = "";
             reversed.forEach(exp => {
@@ -674,7 +644,6 @@
             return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
-        // 匯出 TiDB SQL 語法
         function openSqlModal() {
             let sql = "USE smart_budget;\nTRUNCATE TABLE expenses;\nINSERT INTO expenses (expense_date, item_name, amount, category_id, payment_method) VALUES\n";
             const values = allExpenses.map(e =>
@@ -696,7 +665,6 @@
             alert("✅ 已複製最新 SQL 語法！可直接貼回 TiDB Cloud SQL Editor 執行同步。");
         }
 
-        // 啟動載入
         loadExpenses();
     </script>
 </body>
